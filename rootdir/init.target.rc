@@ -1,0 +1,270 @@
+# Copyright (c) 2013-2014, The Linux Foundation. All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions are
+# met:
+#     * Redistributions of source code must retain the above copyright
+#       notice, this list of conditions and the following disclaimer.
+#     * Redistributions in binary form must reproduce the above
+#       copyright notice, this list of conditions and the following
+#       disclaimer in the documentation and/or other materials provided
+#       with the distribution.
+#     * Neither the name of The Linux Foundation nor the names of its
+#       contributors may be used to endorse or promote products derived
+#       from this software without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+# WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+# ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+# BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+# CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+# SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+# BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+# OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+# IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+#
+#
+
+on early-init
+    mkdir /firmware 0771 system system
+    mkdir /system 0777 root root
+    mkdir /oem 0777 root root
+    symlink /data/tombstones /tombstones
+    write /sys/kernel/mm/ksm/pages_to_scan 100
+    write /sys/kernel/mm/ksm/sleep_millisecs 500
+    write /sys/kernel/mm/ksm/deferred_timer 1
+    write /sys/kernel/mm/ksm/run 1
+
+on boot
+    write /sys/bus/msm_subsys/devices/subsys0/restart_level related
+    write /sys/bus/msm_subsys/devices/subsys1/restart_level related
+    write /sys/bus/msm_subsys/devices/subsys2/restart_level related
+    start tsc2007_cal
+
+service tsc2007_cal /system/bin/tsc2007_cal
+    class core
+    user root
+    group root
+    oneshot
+    disabled
+
+on post-fs-data
+    start boot_dmesg
+    start boot_logcat
+
+service boot_dmesg /system/bin/sh -c "dmesg > /data/boot_dmesg.txt; sleep 5; dmesg > /data/boot_dmesg.txt; sleep 15; dmesg > /data/boot_dmesg.txt"
+    class main
+    user root
+    group root
+    oneshot
+    disabled
+
+service boot_logcat /system/bin/logcat -v time -f /data/boot_logcat.txt
+    class main
+    user root
+    group root log
+    disabled
+
+on fs
+    symlink /dev/block/platform/soc.0 /dev/block/bootdevice
+    mount_all fstab.tomtom
+
+    wait /dev/block/bootdevice/by-name/modem
+    mount vfat /dev/block/bootdevice/by-name/modem /firmware ro context=u:object_r:firmware_file:s0,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337
+
+    wait /dev/block/bootdevice/by-name/oem
+    mount ext4 /dev/block/bootdevice/by-name/oem /oem ro nodev barrier=1
+
+    # add symlink for fdt
+    symlink /dev/block/bootdevice/by-name/fdt /dev/fdt_part
+
+on post-fs-data
+    mkdir /data/tombstones 0771 system system
+    mkdir /tombstones/modem 0771 system system
+    mkdir /tombstones/lpass 0771 system system
+    mkdir /tombstones/wcnss 0771 system system
+    mkdir /tombstones/dsps 0771 system system
+    mkdir /persist/data/sfs 0700 system system
+    mkdir /persist/data/tz 0700 system system
+    mkdir /data/misc/dts 0770 media audio
+    mkdir /data/ssh 0700 root root
+    mkdir /data/ssh/empty 0700 root root
+    mkdir /data/mxtlog 0700 root root
+    chmod 0600 /data/ssh/ssh_host_*
+    restorecon /data/fdt.bin
+    restorecon /data/ppt.ini
+    restorecon /data/app/PPT.apk
+
+# mount persist partiton when fs check is completed
+on property:sys.partition.checked=1
+    mount ext4 /dev/block/bootdevice/by-name/persist /persist nosuid nodev barrier=1
+    mkdir /persist/data 0700 system system
+    restorecon_recursive /persist
+
+#enable zram
+on property:ro.config.zram=true
+    swapon_all fstab.tomtom
+    write /proc/sys/vm/swappiness 100
+
+on init
+   write /sys/module/qpnp_rtc/parameters/poweron_alarm 1
+
+on property:sys.boot_completed=1
+   start qrngp
+   write /sys/devices/soc.0/flipflop/value 0
+
+service perfd /system/bin/perfd
+   class main
+   user root
+   disabled
+
+service thermal-engine /system/bin/thermal-engine
+   class main
+   user root
+   socket thermal-send-client stream 0666 system system
+   socket thermal-recv-client stream 0660 system system
+   socket thermal-recv-passive-client stream 0666 system system
+   group root
+
+service time_daemon /system/bin/time_daemon
+   class late_start
+   user root
+   group root
+
+service audiod /system/bin/audiod
+   class late_start
+   user system
+   group system
+
+on charger
+   write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor userspace
+   write /sys/devices/system/cpu/cpu0/online 1
+   write /sys/devices/system/cpu/cpu1/online 0
+   write /sys/devices/system/cpu/cpu2/online 0
+   write /sys/devices/system/cpu/cpu3/online 0
+   write /sys/devices/system/cpu/cpu0/cpufreq/scaling_setspeed 200000
+   write /sys/class/kgsl/kgsl-3d0/gpuclk 200000000
+   write /sys/class/rfkill/rfkill0/state 0
+   write /sys/class/rfkill/rfkill1/state 0
+   wait /dev/block/bootdevice/by-name/userdata
+   mount ext4 /dev/block/bootdevice/by-name/userdata /data ro barrier=1 on_error_recovery
+   mount ext4 loop@/data/system.img /system ro barrier=1
+   chown root system /sys/class/power_supply/bms/current_now
+   chown root system /sys/class/power_supply/bms/voltage_ocv
+   chmod 0664 /sys/class/power_supply/bms/current_now
+   chmod 0664 /sys/class/power_supply/bms/voltage_ocv
+   write /sys/devices/soc.0/flipflop/value 0
+   start vm_bms
+   load_all_props
+   start qcom-post-boot
+
+on boot
+    #TODO fix conflict with mediaserver
+    start playdrums
+    start rmt_storage
+
+on property:dev.bootcomplete=1
+    write /dev/kmsg "<2>[/APTS Android started]
+"
+
+on property:dev.screen.enabled=1
+    write /dev/kmsg "<2>[/APTS Android screen enable]
+"
+
+service wcnss-service /system/bin/wcnss_service
+    class main
+    user system
+    group system wifi radio
+    oneshot
+
+on property:init.svc.playdrums=stopped
+    start try_tt_boot_anim
+
+on property:init.svc.sysinfo=stopped
+    start try_tt_boot_anim
+
+service try_tt_boot_anim /system/xbin/try_tt_boot_anim
+   user system
+   group graphics
+   disabled
+   oneshot
+
+service tt_boot_anim /system/bin/bootanimation -fb
+   user system
+   group graphics
+   disabled
+   oneshot
+
+service playdrums /system/xbin/playdrums
+   disabled
+   seclabel u:r:playdrums:s0
+   oneshot
+
+service per_mgr /system/bin/pm-service
+    class core
+    user system
+    group system net_raw
+
+service factory_mode /system/xbin/factory_mode
+   seclabel u:r:factory_mode:s0
+   disabled
+   oneshot
+
+service sshd /system/xbin/start-ssh
+   class main
+   seclabel u:r:sshd:s0
+   oneshot
+
+on property:ro.systemui.tomtom=1
+   setprop ro.systemui.statusbar.clsname com.android.systemui.statusbar.pnd.PndStatusBar
+   setprop ro.systemui.statusbar.height 0
+   setprop ro.sys.bootmsg_enable 0
+   setprop qemu.hw.mainkeys 1
+
+on property:persist.systemui.tomtom=1
+   setprop ro.systemui.statusbar.clsname com.android.systemui.statusbar.pnd.PndStatusBar
+   setprop ro.systemui.statusbar.height 0
+   setprop ro.sys.bootmsg_enable 0
+   setprop qemu.hw.mainkeys 1
+
+service load_properties /system/xbin/load_properties
+   class core
+   user root
+   seclabel u:r:load_properties:s0
+   oneshot
+
+service revinetd /system/bin/revinetd -s -c localhost:3128 -l 0.0.0.0:3129
+   class core
+   user root
+   seclabel u:r:revinetd:s0
+   disabled
+
+service logkernel /system/bin/logkernel
+   class core
+   seclabel u:r:logkernel:s0
+
+service redsocks /system/bin/redsocks -c /system/etc/redsocks.conf
+   class core
+   user root
+   seclabel u:r:redsocks:s0
+   disabled
+
+service fdt-replace /system/bin/fdt_replace
+    class core
+    user root
+    oneshot
+    seclabel u:r:fdt_replace:s0
+
+service atmel-debug-log /system/xbin/atmel_log.sh
+    class core
+    user root
+    oneshot
+    disabled
+
+service check_persist /system/xbin/checkpartition /dev/block/bootdevice/by-name/persist
+   user root
+   group root shell
+   disabled
+   oneshot

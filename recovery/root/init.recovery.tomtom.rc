@@ -1,0 +1,7 @@
+on boot
+    start fix_display
+
+service fix_display /sbin/sh -c "sleep 3; echo 1 > /sys/class/graphics/fb0/blank; sleep 1; echo 0 > /sys/class/graphics/fb0/blank"
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0

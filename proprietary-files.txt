@@ -1,0 +1,21 @@
+# Audio
+lib/hw/audio.primary.prato.so
+
+# Display
+lib/hw/hwcomposer.prato.so
+lib/hw/gralloc.prato.so
+vendor/lib/libadreno_utils.so
+vendor/lib/egl/eglsubAndroid.so
+vendor/lib/egl/libEGL_adreno.so
+vendor/lib/egl/libGLESv1_CM_adreno.so
+vendor/lib/egl/libGLESv2_adreno.so
+vendor/lib/egl/libq3dtools_adreno.so
+
+# RIL
+vendor/lib/libqmi_cci.so
+vendor/lib/libqmi_common_so.so
+vendor/lib/libqmiservices.so
+
+# Firmware
+etc/firmware/a300_pfp.fw
+etc/firmware/a300_pm4.fw
