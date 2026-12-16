@@ -12,8 +12,8 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for **T
 
 - 🟢 **TomTom GO 620**: **Fully tested** (also the primary target)
 - 🟡 **TomTom GO Basic 6"**: **Tested up to v0.2** (the screen on my test unit broke during development so it won't receive further updates from me unless someone donates a replacement screen/unit. Resistive touch may still have alignment/calibration quirks.)
-- 🟠 **TomTom GO Classic 6", Professional 6200**: **Likely to work but untested** (the GO Classic 6" is a rebranded GO Basic 6" with a better screen, the Professional 6200 is just a GO 620 with a SIM slot)
-- 🔴 **Other NAV5 models:** (Completely untested). Most unfused 6" NAV5 units should at least boot; 5" units may have less luck. You can always revert to stock from your backup if it doesn't work.
+- 🟠 **TomTom GO Classic 6", Professional 6200**: **Likely to work but untested** (the GO Classic 6" is a rebranded GO Basic 6" with a better screen, the Professional 6200 is just a GO 620 with a SIM slot. Open an issue if it works for you and if there's any issues.)
+- 🔴 **Other models**: **Completely untested** (Most 6" NAV5 units should at least boot; 5" units may have less luck. You can always revert to stock from your backup if it doesn't work. Open an issue if it works for you and if there's any issues.)
 
 ---
 
