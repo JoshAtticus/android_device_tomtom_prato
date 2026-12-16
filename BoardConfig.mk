@@ -35,20 +35,7 @@ TARGET_USERIMAGES_USE_EXT4 := true
 BOARD_FLASH_BLOCK_SIZE := 131072 # (BOARD_KERNEL_PAGESIZE * 64)
 
 # TWRP Recovery Configuration (fb0 is 480x800 @ 32bpp)
-RECOVERY_VARIANT := twrp
 TARGET_RECOVERY_FSTAB := device/tomtom/prato/recovery.fstab
-TW_THEME := portrait_mdpi
-TARGET_RECOVERY_PIXEL_FORMAT := "RGBA_8888"
-RECOVERY_GRAPHICS_USE_LINELENGTH := true
-RECOVERY_SDCARD_ON_DATA := true
-TW_INTERNAL_STORAGE_PATH := "/data/media/0"
-TW_INTERNAL_STORAGE_MOUNT_POINT := "data"
-TW_EXTERNAL_STORAGE_PATH := "/external_sd"
-TW_EXTERNAL_STORAGE_MOUNT_POINT := "external_sd"
-TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
-TW_MAX_BRIGHTNESS := 255
-TW_DEFAULT_BRIGHTNESS := 180
-TW_EXCLUDE_SUPERSU := true
 BOARD_SUPPRESS_SECURE_ERASE := true
 TARGET_USE_CUSTOM_LUN_FILE_PATH := "/sys/class/android_usb/android0/f_mass_storage/lun/file"
 
@@ -68,3 +55,10 @@ WIFI_DRIVER_FW_PATH_AP := "ap"
 BOARD_HAVE_BLUETOOTH := true
 BOARD_HAVE_BLUETOOTH_QCOM := true
 BLUETOOTH_HCI_USE_MCT := true
+# Marshmallow / CM 13.0 flags
+BOARD_USES_QCOM_HARDWARE := false
+TARGET_KEYMASTER_WAIT_FOR_QSEE := false
+POLICYVERS := 28
+
+# Stock Lollipop audio.primary.prato.so uses pre-Marshmallow struct pcm_config (no silence_size)
+TARGET_TINY_ALSA_IGNORE_SILENCE_SIZE := true

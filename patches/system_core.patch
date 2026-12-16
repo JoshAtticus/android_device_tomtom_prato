@@ -1,0 +1,13 @@
+diff --git a/init/init.cpp b/init/init.cpp
+index 8ea42ca..2b52514 100644
+--- a/init/init.cpp
++++ b/init/init.cpp
+@@ -1083,7 +1083,7 @@ int main(int argc, char** argv) {
+     if (is_first_stage) {
+         if (restorecon("/init") == -1) {
+             ERROR("restorecon failed: %s\n", strerror(errno));
+-            security_failure();
++            if (errno != EOPNOTSUPP) { security_failure(); }
+         }
+         char* path = argv[0];
+         char* args[] = { path, const_cast<char*>("--second-stage"), nullptr };

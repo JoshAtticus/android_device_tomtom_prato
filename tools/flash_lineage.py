@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Flash LineageOS 12.1 onto a repartitioned TomTom NAV5 (prato) over ADB while booted in TWRP.
+Flash LineageOS onto a repartitioned TomTom NAV5 (prato) over ADB while booted in TWRP.
 
 Steps performed:
   1. Verifies the device is connected in TWRP recovery mode via ADB.
   2. Formats the new 'system' and resized 'userdata' partitions as ext4.
   3. Pushes and streams system.img.gz to /dev/block/platform/soc.0/by-name/system.
-  4. Injects the LineageOS 12.1 boot ramdisk into your backup's boot.bin (preserving BootSignature)
+  4. Injects the LineageOS boot ramdisk into your backup's boot.bin (preserving BootSignature)
      and flashes it to /dev/block/platform/soc.0/by-name/boot.
-  5. Clears 'misc' (so it boots Android instead of TWRP) and reboots into LineageOS 12.1.
+  5. Clears 'misc' (so it boots Android instead of TWRP) and reboots into LineageOS.
 
 Usage:
   python3 flash_lineage.py --backup tomtom_backup --release release_files
@@ -47,7 +47,7 @@ def adb_output(args_list) -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Flash LineageOS 12.1 onto TomTom NAV5 via TWRP ADB")
+    ap = argparse.ArgumentParser(description="Flash LineageOS onto TomTom NAV5 via TWRP ADB")
     ap.add_argument("--backup", required=True, help="Path to your EDL backup folder (needs boot.bin)")
     ap.add_argument("--release", required=True, help="Path to downloaded GitHub Release files")
     ap.add_argument("--work", default="prepared_adb", help="Working folder for injected boot image")
@@ -59,8 +59,8 @@ def main():
         sys.exit("ERROR: 'adb' not found on PATH. Install Android Platform Tools first.")
 
     stock_boot = os.path.join(args.backup, "boot.bin")
-    sys_gz = find_file(args.release, ["lineage-12.1-prato-*-system.img.gz", "system.img.gz"])
-    boot_rd = find_file(args.release, ["lineage-12.1-prato-*-ramdisk.img", "ramdisk.img"])
+    sys_gz = find_file(args.release, ["lineage-*-prato-*-system.img.gz", "lineage-13.0-prato-*-system.img.gz", "lineage-12.1-prato-*-system.img.gz", "system.img.gz"])
+    boot_rd = find_file(args.release, ["lineage-*-prato-*-ramdisk.img", "lineage-13.0-prato-*-ramdisk.img", "lineage-12.1-prato-*-ramdisk.img", "ramdisk.img"])
 
     for label, p in [("backup boot.bin", stock_boot), ("system.img.gz", sys_gz), ("boot ramdisk.img", boot_rd)]:
         if not p or not os.path.exists(p):
@@ -76,7 +76,7 @@ def main():
 
     os.makedirs(args.work, exist_ok=True)
     boot_img = os.path.join(args.work, "lineage_boot_injected.img")
-    print("=== Step 1/5: Injecting LineageOS 12.1 ramdisk into your stock boot.bin ===")
+    print("=== Step 1/5: Injecting LineageOS ramdisk into your stock boot.bin ===")
     subprocess.check_call([
         sys.executable,
         os.path.join(SCRIPT_DIR, "inject_boot.py"),
@@ -134,7 +134,7 @@ def main():
     adb(["push", boot_img, "/tmp/boot.img"])
     adb(["shell", "dd if=/tmp/boot.img of=/dev/block/platform/soc.0/by-name/boot bs=4096 && rm -f /tmp/boot.img"])
 
-    print("\n=== Step 5/5: Clearing misc and rebooting into LineageOS 12.1 ===")
+    print("\n=== Step 5/5: Clearing misc and rebooting into LineageOS ===")
     adb(["shell", "dd if=/dev/zero of=/dev/block/platform/soc.0/by-name/misc bs=1024 count=1 && sync"])
     adb(["reboot"])
 

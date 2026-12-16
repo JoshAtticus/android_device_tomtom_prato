@@ -25,37 +25,19 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-import init.tomtom.usb.rc
-import init.target.rc
+import /init.tomtom.usb.rc
+import /init.target.rc
 
 on early-init
+    loglevel 7
     mount debugfs debugfs /sys/kernel/debug
+    start bootguard
 
 on init
     # Set permissions for persist partition
     mkdir /persist 0771 system system
-    # See storage config details at http://source.android.com/tech/storage/
-    mkdir /mnt/shell/emulated 0700 shell shell
-    mkdir /storage/emulated 0555 root root
-    chown media_rw sdcard_tt_rw /mnt/media_rw
-    chmod 0750 /mnt/media_rw
-    mkdir /mnt/media_rw/sdcard1 0700 media_rw media_rw
-    mkdir /mnt/media_rw/usbotg 0700 media_rw media_rw
-    mkdir /mnt/media_rw/ttcontainer 2771 root sdcard_tt_rw
-    mkdir /storage/sdcard1 0700 root root
-    mkdir /storage/usbotg 0700 root root
-    symlink /mnt/media_rw/ttcontainer /storage/ttcontainer
-
-    export EXTERNAL_STORAGE /storage/emulated/legacy
-    export SECONDARY_STORAGE /storage/sdcard1
-    export EMULATED_STORAGE_SOURCE /mnt/shell/emulated
-    export EMULATED_STORAGE_TARGET /storage/emulated
-
-    # Support legacy paths
-    symlink /storage/emulated/legacy /sdcard
-    symlink /storage/emulated/legacy /mnt/sdcard
-    symlink /storage/emulated/legacy /storage/sdcard0
-    symlink /mnt/shell/emulated/0 /storage/emulated/legacy
+    # Adreno 304 BoringSSL shims for Android 6.0 linker
+    export LD_SHIM_LIBS /system/vendor/lib/egl/libEGL_adreno.so|libshim_adreno.so:/system/vendor/lib/egl/libGLESv2_adreno.so|libshim_adreno.so:/system/lib/hw/hwcomposer.prato.so|libshim_adreno.so:/system/vendor/lib/egl/libGLESv1_CM_adreno.so|libshim_adreno.so
 
 on early-boot
     # set RLIMIT_MEMLOCK to 64MB
@@ -624,22 +606,7 @@ service profiler_daemon /system/bin/profiler_daemon
     group root
     disabled
 
-# virtual sdcard daemon running as media_rw (1023)
-service sdcard /system/bin/sdcard -u 1023 -g 1023 -l /data/media /mnt/shell/emulated
-    class late_start
-
-service fuse_sdcard1 /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/sdcard1 /storage/sdcard1
-    class late_start
-    disabled
-
-service fuse_usbotg /system/bin/sdcard -u 1023 -g 1023 -w 1023 -d /mnt/media_rw/usbotg /storage/usbotg
-    class late_start
-    disabled
-
-# Binding fuse mount point to /storage/emulated/legacy
-on property:init.svc.sdcard=running
-    wait /mnt/shell/emulated/0
-    mount none /mnt/shell/emulated/0 /storage/emulated/legacy bind
+# Storage managed by Android 6.0 vold
 
 service hcidump /system/bin/sh /system/etc/hcidump.sh
     user bluetooth
@@ -789,12 +756,13 @@ service update-tsp /system/xbin/update_touchscreen
     oneshot
     seclabel u:r:update_touchscreen:s0
 
-on early-init
-    start bootguard
-
+# Early boot-fail watchdog & Power-button TWRP recovery shortcut
 service bootguard /sbin/bootguard
-    class core
     user root
     group root
     oneshot
+    disabled
     seclabel u:r:init:s0
+
+on property:sys.boot_completed=1
+    write /dev/.boot_ok 1

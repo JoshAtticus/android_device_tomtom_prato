@@ -14,11 +14,13 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilt/dt.img:dt.img \
     $(LOCAL_PATH)/prebuilt/tsc2007_cal:system/bin/tsc2007_cal \
     $(LOCAL_PATH)/prebuilt/TSC2007_Touchscreen.idc:system/usr/idc/TSC2007_Touchscreen.idc \
-    $(LOCAL_PATH)/prebuilt/media_codecs.xml:system/etc/media_codecs.xml
+    $(LOCAL_PATH)/prebuilt/media_codecs.xml:system/etc/media_codecs.xml \
+    $(LOCAL_PATH)/prebuilt/bootguard:root/sbin/bootguard
 
 PRODUCT_PACKAGES += \
     wpa_supplicant \
-    libwpa_client
+    libwpa_client \
+    libshim_adreno
 
 # Rootdir (init, fstab, ueventd, USB)
 PRODUCT_COPY_FILES += \
@@ -55,8 +57,7 @@ $(call inherit-product-if-exists, vendor/tomtom/prato/prato-vendor.mk)
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += \
     ro.adb.secure=0 \
     ro.secure=0 \
-    ro.debuggable=1 \
-    persist.sys.usb.config=adb
+    ro.debuggable=1
 
 # Device properties
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -81,7 +82,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     dalvik.vm.heaptargetutilization=0.75 \
     dalvik.vm.heapminfree=512k \
     dalvik.vm.heapmaxfree=2m \
-    persist.fuse_sdcard=true \
     persist.sys.usb.config=mtp,adb \
     ro.sys.usb.default.config=mtp,adb \
     ro.adb.secure=0 \
@@ -94,5 +94,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
 PRODUCT_AAPT_CONFIG := normal mdpi
 PRODUCT_AAPT_PREF_CONFIG := mdpi
 
-# Boot fail-safe watchdog + Power-button TWRP shortcut
-PRODUCT_PACKAGES += \n    bootguard
+PRODUCT_COPY_FILES += device/tomtom/prato/prebuilt/media_profiles.xml:system/etc/media_profiles.xml
+PRODUCT_PACKAGES += libperipheral_client
+
+PRODUCT_PROPERTY_OVERRIDES += ro.sf.hwrotation=90

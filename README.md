@@ -1,6 +1,8 @@
-# LineageOS 12.1 & TWRP for TomTom NAV5 (`prato`)
+# LineageOS 13.0 & TWRP for TomTom NAV5 (`prato`)
 
-Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unfused **TomTom NAV5** (`prato` / Snapdragon 210 `APQ8009` & `MSM8909`) devices, with prebuilt images, automated Python scripts, and stock restore support.
+Port of **LineageOS 13.0 (Android 6.0.1 Marshmallow)** and **TWRP 2.8.7.0** recovery for unfused **TomTom NAV5** (`prato` / Snapdragon 210 `APQ8009` & `MSM8909`) devices, with prebuilt images, automated Python scripts, and stock restore support.
+
+> **Branches & Versioning:** `v0.1.x` = early dev | `v0.2.x` (`cm-12.1`) = LineageOS 12.1 | `v0.3.x` (`cm-13.0`) = LineageOS 13.0 | `v0.4.x` (`cm-14.1`) = LineageOS 14.1 (WIP).
 
 > **Warning — Risk of Bricking:** Installing this involves disassembling your device, shorting EDL test pins, patching the low-level bootloader (`aboot`), and repartitioning internal flash storage. **Always make a full backup first and keep it in multiple safe places.**
 >
@@ -19,8 +21,8 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unf
 
 ## What Works (on tested devices)
 
-- **Display & GPU**: Adreno 304 OpenGL ES 3.0 + Qualcomm MDP3 (60 fps)
-- **Touchscreen**: Capacitive multi-touch (`cyttsp5`) on GO 620; resistive (`tsc2007`) on GO Basic
+- **Display & GPU**: Adreno 304 OpenGL ES 3.0 + Qualcomm HWC 1.4 (60 fps, flicker-free), native 800×480 landscape (`ro.sf.hwrotation=90`) from boot animation & lock screen to apps, with a vertical right-edge navigation bar
+- **Touchscreen**: Capacitive multi-touch (`cyttsp5`) on GO 620; resistive (`tsc2007`) on GO Basic (pixel-aligned for native landscape)
 - **Wi-Fi & Wi-Fi Direct**: 2.4 GHz Qualcomm WCN3610 (`flash_lineage.py` auto-matches 2024 and 2017 stock kernels)
 - **GPS / GNSS**: 3D fix (GPS + GLONASS) with TomTom QuickGPSFix + Qualcomm XTRA3 + Google SUPL
 - **Bluetooth**: A2DP, Headset, PBAP
@@ -44,10 +46,10 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unf
 - **Python 3** (no extra pip packages needed)
 - **[bkerler/edl](https://github.com/bkerler/edl)**
 - **Android Platform Tools (`adb`)**
-- Latest **GitHub Release (`v0.2.1`)** files from the [Releases](../../releases) tab in a folder (e.g. `release_files/`):
-  - `lineage-12.1-prato-v0.2.1-system.img.gz`
-  - `lineage-12.1-prato-v0.2.1-ramdisk.img`
-  - `twrp-2.8.7.0-prato-v0.2.1-ramdisk-recovery.img`
+- Latest **GitHub Release (`v0.3`)** files from the [Releases](../../releases) tab in a folder (e.g. `release_files/`):
+  - `lineage-13.0-prato-v0.3-system.img.gz`
+  - `lineage-13.0-prato-v0.3-ramdisk.img`
+  - `twrp-2.8.7.0-prato-v0.3-ramdisk-recovery.img`
   - `misc_recovery.bin`
 
 ---
@@ -80,20 +82,16 @@ Type `yes` when prompted. This patches your `aboot.bin`, shrinks `userdata` (~12
 When done, unplug USB, reconnect the screen and battery, **reassemble the device**, and power it on. It will boot into TWRP.
 > **Display quirk:** The screen may look garbled for a few seconds and then go dark — wait around **45 seconds** for the display to settle and TWRP will come up cleanly.
 
-### Step 4: Flash LineageOS 12.1 Over ADB
+### Step 4: Flash LineageOS 13.0 Over ADB
 Plug the TomTom (in TWRP) into your PC, verify `adb devices` shows `recovery`, and run:
 ```bash
 python3 tools/flash_lineage.py --backup tomtom_backup --release release_files
 ```
-*(Dirty-upgrading from `v0.1`? Add `--skip-format-data` to keep your apps/data.)*
+*(Upgrading from LineageOS 12.1 (`v0.2.x`) to 13.0 (`v0.3`) requires formatting `/data` — back up your data first! For future `v0.3.x` updates, add `--skip-format-data` to keep your apps/data.)*
 
-After first boot (~30–60 seconds) and Setup Wizard, run these once over ADB to lock landscape mode:
-```bash
-adb shell settings put system accelerometer_rotation 0
-adb shell settings put system user_rotation 1
-adb shell settings put system lockscreen_rotation 1
-```
-Then enable **Settings -> Developer options -> Advanced reboot** so you can reboot to TWRP from the Power menu anytime.
+Landscape mode, touch alignment, vertical right-edge navigation bar, and modern HTTPS certificates work out of the box on first boot (~45–90 seconds).
+- **MTP file transfers**: Android 6.0 defaults USB to *Charging only* — pull down the notification shade, tap **USB for charging**, and choose **File transfers** to browse internal storage from your PC.
+- Enable **Settings -> Developer options -> Advanced reboot** for quick reboots to TWRP (or tap Power 3× during boot via `/sbin/bootguard`).
 
 ---
 
@@ -111,7 +109,8 @@ Then enable **Settings -> Developer options -> Advanced reboot** so you can rebo
 
 ## Building From Source & Docs
 
-- **Vendor Blobs**: [JoshAtticus/proprietary_vendor_tomtom](https://github.com/JoshAtticus/proprietary_vendor_tomtom) (`cm-12.1` branch)
+- **Vendor Blobs**: [JoshAtticus/proprietary_vendor_tomtom](https://github.com/JoshAtticus/proprietary_vendor_tomtom) (`cm-13.0` branch)
+- **Framework Patches**: [`patches/`](patches/) (apply to `cm-13.0` tree before building)
 - **Build Guide**: [`docs/BUILDING_FROM_SOURCE.md`](docs/BUILDING_FROM_SOURCE.md)
 - **Technical Notes**: [`docs/TECHNICAL_FIXES.md`](docs/TECHNICAL_FIXES.md)
 
