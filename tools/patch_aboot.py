@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Pure-Python bootloader patcher for unfused TomTom NAV5 (APQ8009 / ARMv7) aboot.bin.
+Pure-Python bootloader patcher for unfused TomTom NAV5 (APQ8009 / MSM8909 ARMv7) aboot.bin.
 
-Locates the "boot_verifier: Signature decrypt failed" error string in the ELF32 PT_LOAD
-segment, finds the ARMv7 movw/movt cross-reference that loads its address, verifies the
-immediately preceding conditional branch (beq, 0x0Axxxxxx), and patches it to an
-unconditional branch (b, 0xEAxxxxxx) so aboot accepts modified boot/recovery ramdisks.
+Locates the "Boot image authentication failed:" error string in aboot's ELF32 PT_LOAD
+segment, finds the ARMv7 movw/movt cross-reference in verify_boot_auth, locates the
+preceding `bl boot_verifier; cmp r0, #0; bne <success>` sequence, and patches `bne`
+(0x1Axxxxxx) to `b` (0xEAxxxxxx) so aboot always takes the verified-success path for
+both boot and recovery images.
 
 Zero external dependencies (no Ghidra or capstone required).
 """
@@ -46,10 +47,10 @@ def patch_aboot(in_path: str, out_path: str) -> bool:
     load_off, load_vaddr, load_fsz = find_pt_load(data)
     print(f"ELF PT_LOAD: file_offset={hex(load_off)}, vaddr={hex(load_vaddr)}, size={hex(load_fsz)}")
 
-    needle = b"Signature decrypt failed"
+    needle = b"Boot image authentication failed:"
     s_off = data.find(needle, load_off, load_off + load_fsz)
     if s_off == -1:
-        raise RuntimeError("Could not find 'Signature decrypt failed' string in aboot")
+        raise RuntimeError("Could not find 'Boot image authentication failed:' string in aboot")
 
     # Walk back to start of null-terminated C string
     c_start = data.rfind(b"\x00", load_off, s_off) + 1
@@ -80,37 +81,46 @@ def patch_aboot(in_path: str, out_path: str) -> bool:
     xref_va = load_vaddr + (xref_off - load_off)
     print(f"Found xref at file {hex(xref_off)} (VA {hex(xref_va)})")
 
-    # Scan backwards up to 8 instructions for the signature-check branch (beq -> 0x0Axxxxxx)
+    # Scan backwards up to 16 instructions for:
+    #   bl  boot_verifier   (0xEBxxxxxx)
+    #   cmp r0, #0          (0xE3500000)
+    #   bne <success_path>  (0x1Axxxxxx -> patch to 0xEAxxxxxx)
     branch_off = None
     already_patched = False
-    for step in range(1, 9):
+    target_va = None
+    for step in range(2, 17):
         b_off = xref_off - 4 * step
+        prev_bl = struct.unpack("<I", data[b_off - 8 : b_off - 4])[0]
+        prev_cmp = struct.unpack("<I", data[b_off - 4 : b_off])[0]
         word = struct.unpack("<I", data[b_off : b_off + 4])[0]
+        if (prev_bl >> 24) != 0xEB or prev_cmp != 0xE3500000:
+            continue
         top_byte = (word >> 24) & 0xFF
-        if top_byte == 0x0A:  # ARM BEQ
+        if top_byte not in (0x1A, 0xEA):
+            continue
+        b_va = load_vaddr + (b_off - load_off)
+        s24 = word & 0xFFFFFF
+        if s24 & 0x800000:
+            s24 -= 0x1000000
+        cand_target = b_va + 8 + (s24 << 2)
+        if xref_va < cand_target <= xref_va + 0x20:
             branch_off = b_off
-            break
-        if top_byte == 0xEA:  # ARM B (already patched)
-            branch_off = b_off
-            already_patched = True
+            target_va = cand_target
+            already_patched = (top_byte == 0xEA)
             break
 
     if branch_off is None:
-        raise RuntimeError("Could not find conditional branch (beq) before error string")
+        raise RuntimeError("Could not find 'bl boot_verifier; cmp r0, #0; bne <success>' before auth error string")
 
     orig_word = struct.unpack("<I", data[branch_off : branch_off + 4])[0]
     b_va = load_vaddr + (branch_off - load_off)
-    s24 = orig_word & 0xFFFFFF
-    if s24 & 0x800000:
-        s24 -= 0x1000000
-    target_va = b_va + 8 + (s24 << 2)
 
     if already_patched:
         print(f"Already patched at file {hex(branch_off)} (VA {hex(b_va)}): b {hex(target_va)} ({orig_word:08x})")
     else:
         data[branch_off + 3] = 0xEA
         new_word = struct.unpack("<I", data[branch_off : branch_off + 4])[0]
-        print(f"Patched file {hex(branch_off)} (VA {hex(b_va)}): beq {hex(target_va)} ({orig_word:08x}) -> b {hex(target_va)} ({new_word:08x})")
+        print(f"Patched file {hex(branch_off)} (VA {hex(b_va)}): bne {hex(target_va)} ({orig_word:08x}) -> b {hex(target_va)} ({new_word:08x})")
 
     with open(out_path, "wb") as f:
         f.write(data)

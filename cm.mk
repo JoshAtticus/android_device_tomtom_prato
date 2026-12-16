@@ -11,7 +11,7 @@ $(call inherit-product, vendor/cm/config/common_mini_tablet_wifionly.mk)
 PRODUCT_DEVICE := prato
 PRODUCT_NAME := cm_prato
 PRODUCT_BRAND := TomTom
-PRODUCT_MODEL := TomTom GO Basic
+PRODUCT_MODEL := TomTom NAV5
 PRODUCT_MANUFACTURER := TomTom
 
 PRODUCT_BUILD_PROP_OVERRIDES += \

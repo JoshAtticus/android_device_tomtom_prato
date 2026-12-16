@@ -14,6 +14,7 @@ Usage:
 """
 
 import argparse
+import glob
 import os
 import shlex
 import shutil
@@ -36,11 +37,11 @@ def detect_edl_cmd(explicit: str):
     sys.exit("ERROR: Could not find 'edl' on PATH or './edl.py'. Pass --edl \"python3 /path/to/edl.py\".")
 
 
-def find_file(folder: str, candidates):
-    for c in candidates:
-        p = os.path.join(folder, c)
-        if os.path.exists(p):
-            return p
+def find_file(folder: str, patterns):
+    for pat in patterns:
+        matches = sorted(glob.glob(os.path.join(folder, pat)), reverse=True)
+        if matches:
+            return matches[0]
     return None
 
 
@@ -58,7 +59,7 @@ def main():
     stock_aboot = os.path.join(args.backup, "aboot.bin")
     stock_gpt = os.path.join(args.backup, "gpt_main0.bin")
     stock_recovery = os.path.join(args.backup, "recovery.bin")
-    twrp_rd = find_file(args.release, ["twrp-2.8.7.0-prato-v0.1-ramdisk-recovery.img", "ramdisk-recovery.img"])
+    twrp_rd = find_file(args.release, ["twrp-*-ramdisk-recovery.img", "ramdisk-recovery.img"])
     misc_rec = find_file(args.release, ["misc_recovery.bin"])
 
     for label, p in [

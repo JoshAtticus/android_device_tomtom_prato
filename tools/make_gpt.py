@@ -54,7 +54,17 @@ def build_gpt_pair(orig_gpt_main: bytes, system_mb: int = 2048):
 
     u_off = userdata_idx * part_sz
     u_start, u_end, u_attrs = struct.unpack("<QQQ", entries[u_off + 32 : u_off + 56])
-    assert u_end == last_lba, f"Expected userdata end ({u_end}) == last_lba ({last_lba})"
+    assert u_end <= last_lba and (last_lba - u_end) <= 2048, (
+        f"Expected userdata end ({u_end}) at or near last_lba ({last_lba})"
+    )
+    for i in range(num_parts):
+        if i == userdata_idx:
+            continue
+        off = i * part_sz
+        if entries[off : off + 16] == b"\x00" * 16:
+            continue
+        p_start, p_end = struct.unpack("<QQ", entries[off + 32 : off + 48])
+        assert p_end < u_start, f"Partition {i+1} ({p_start}..{p_end}) is not before userdata"
 
     # Carve system partition from the end of userdata, 1 MB (2048-sector) aligned
     sys_end = last_lba

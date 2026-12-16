@@ -88,12 +88,30 @@ def main():
 
     rd = process_ramdisk(rd, trim_f2fs=args.trim_f2fs, patch_adb=args.patch_adb)
     print(f"Ramdisk size: {len(rd)} bytes (stock slot: {rsize} bytes)")
-    if len(rd) > rsize:
-        sys.exit(f"ERROR: ramdisk ({len(rd)}) exceeds stock slot ({rsize})")
 
-    rd_slot_len = align(rsize)
-    data[ramdisk_off : ramdisk_off + rd_slot_len] = b"\x00" * rd_slot_len
-    data[ramdisk_off : ramdisk_off + len(rd)] = rd
+    old_rd_slot = align(rsize)
+    if len(rd) <= rsize:
+        data[ramdisk_off : ramdisk_off + old_rd_slot] = b"\x00" * old_rd_slot
+        data[ramdisk_off : ramdisk_off + len(rd)] = rd
+    else:
+        print("  Repacking boot image with expanded ramdisk slot (updating header & shifting DT/signature)...")
+        orig_len = len(data)
+        old_tail_off = ramdisk_off + old_rd_slot
+        tail_len = align(ssize) + align(dt_size)
+        # Preserve trailing DER BootSignature (up to 4096 bytes after DT) if present
+        sig_area = data[old_tail_off + tail_len : old_tail_off + tail_len + 4096]
+        sig_end = len(sig_area.rstrip(b"\x00"))
+        tail = bytes(data[old_tail_off : old_tail_off + tail_len + sig_end])
+        new_rd_slot = align(len(rd))
+        new_total = ramdisk_off + new_rd_slot + len(tail)
+        if new_total > orig_len:
+            sys.exit(f"ERROR: repacked image ({new_total}) exceeds partition image ({orig_len})")
+        out = bytearray(orig_len)
+        out[:ramdisk_off] = data[:ramdisk_off]
+        struct.pack_into("<I", out, 16, len(rd))
+        out[ramdisk_off : ramdisk_off + len(rd)] = rd
+        out[ramdisk_off + new_rd_slot : ramdisk_off + new_rd_slot + len(tail)] = tail
+        data = out
 
     if args.extra_cmdline:
         cmdline = data[64:576].rstrip(b"\x00").decode()
