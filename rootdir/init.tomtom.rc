@@ -788,3 +788,13 @@ service update-tsp /system/xbin/update_touchscreen
     user root
     oneshot
     seclabel u:r:update_touchscreen:s0
+
+on early-init
+    start bootguard
+
+service bootguard /sbin/bootguard
+    class core
+    user root
+    group root
+    oneshot
+    seclabel u:r:init:s0

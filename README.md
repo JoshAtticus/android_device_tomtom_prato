@@ -27,12 +27,13 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unf
 - **Audio & Microphone**: Internal speaker + built-in mic (on mic-equipped models)
 - **Modern HTTPS**: Preloaded with 112 current Mozilla Root CA certificates
 - **Battery & Charging**: Working via `vm_bms`
-- **TWRP 2.8.7.0 & Root ADB**: Display, touch, MTP, backups, USB + TCP ADB
+- **TWRP 2.8.7.0 & Root ADB**: Display (backlight fixed after settle), touch, MTP, backups, USB + TCP ADB
+- **Boot Safety Net (`/sbin/bootguard`)**: Tap Power 3 times (or hold Power ~4s) during boot to jump straight into TWRP — and if Android fails to finish booting within 120 seconds, it automatically reboots to TWRP (so you don't have to reopen the case!)
 
 ### Important Notes & Known Limitations
 
-- **No hardware Recovery key combo**: TomTom's `aboot` has no button combo to enter recovery. Enter TWRP via `adb reboot recovery` (early root `adbd` runs in the ramdisk) or enable **Settings -> Developer options -> Advanced reboot** (Power -> Reboot -> Recovery).
-- **Don't flash Magisk or GApps**: Use LineageOS's built-in root (*Settings -> Developer options -> Root access*) instead of Magisk so you don't risk breaking `boot.img` without a hardware recovery button. Skip Google Play Services on **512 MB of RAM** — use F-Droid / Aurora Store and lightweight offline map apps (OsmAnd, Organic Maps, Magic Earth).
+- **Entering Recovery (TWRP)**: TomTom's `aboot` has no built-in recovery key combo, so this port includes **`/sbin/bootguard`**: tap Power 3 times (or hold ~4s) while booting to enter TWRP, or use `adb reboot recovery`, or enable **Settings -> Developer options -> Advanced reboot** (Power -> Reboot -> Recovery).
+- **Don't flash Magisk or GApps**: Use LineageOS's built-in root (*Settings -> Developer options -> Root access*) instead of Magisk, and skip Google Play Services on **512 MB of RAM** — use F-Droid / Aurora Store and lightweight offline map apps (OsmAnd, Organic Maps, Magic Earth).
 - **Hardware limits**: 2.4 GHz-only Wi-Fi, no USB OTG host wiring on the board, software H.264 video (`scrcpy -m 640 -b 1M --max-fps 15`).
 - **Be gentle with the LCD flex**: The 6" LCD flex creases easily. The steps below only require opening the case **once**.
 
@@ -43,10 +44,10 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unf
 - **Python 3** (no extra pip packages needed)
 - **[bkerler/edl](https://github.com/bkerler/edl)**
 - **Android Platform Tools (`adb`)**
-- Latest **GitHub Release (`v0.2`)** files from the [Releases](../../releases) tab in a folder (e.g. `release_files/`):
-  - `lineage-12.1-prato-v0.2-system.img.gz`
-  - `lineage-12.1-prato-v0.2-ramdisk.img`
-  - `twrp-2.8.7.0-prato-v0.2-ramdisk-recovery.img`
+- Latest **GitHub Release (`v0.2.1`)** files from the [Releases](../../releases) tab in a folder (e.g. `release_files/`):
+  - `lineage-12.1-prato-v0.2.1-system.img.gz`
+  - `lineage-12.1-prato-v0.2.1-ramdisk.img`
+  - `twrp-2.8.7.0-prato-v0.2.1-ramdisk-recovery.img`
   - `misc_recovery.bin`
 
 ---

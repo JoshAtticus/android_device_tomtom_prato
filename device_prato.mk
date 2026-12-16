@@ -93,3 +93,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 
 PRODUCT_AAPT_CONFIG := normal mdpi
 PRODUCT_AAPT_PREF_CONFIG := mdpi
+
+# Boot fail-safe watchdog + Power-button TWRP shortcut
+PRODUCT_PACKAGES += \n    bootguard

@@ -1,7 +1,7 @@
 on boot
     start fix_display
 
-service fix_display /sbin/sh -c "sleep 3; echo 1 > /sys/class/graphics/fb0/blank; sleep 1; echo 0 > /sys/class/graphics/fb0/blank"
+service fix_display /sbin/sh -c "sleep 3; echo 1 > /sys/class/graphics/fb0/blank; sleep 1; echo 0 > /sys/class/graphics/fb0/blank; echo 200 > /sys/class/leds/lcd-backlight/brightness; sleep 1; echo 255 > /sys/class/leds/lcd-backlight/brightness"
     oneshot
     disabled
     seclabel u:r:recovery:s0
