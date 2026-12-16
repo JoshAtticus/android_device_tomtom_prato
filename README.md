@@ -1,6 +1,6 @@
 # LineageOS 12.1 & TWRP for TomTom NAV5 (`prato`)
 
-Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unfused **TomTom NAV5** (`prato` / Snapdragon 210 `APQ8009` & `MSM8909`) devices, with prebuilt images, automated Python scripts, and stock restore support.
+Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for **TomTom NAV5** (`prato` / Snapdragon 210 `APQ8009` & `MSM8909`) devices
 
 > **Warning — Risk of Bricking:** Installing this involves disassembling your device, shorting EDL test pins, patching the low-level bootloader (`aboot`), and repartitioning internal flash storage. **Always make a full backup first and keep it in multiple safe places.**
 >
@@ -10,10 +10,10 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unf
 
 ## Tested & Supported Hardware
 
-- **TomTom GO 620 / GO Essential 6"** (`4PN60`) — **Tested & primary target.** Has capacitive multi-touch and a built-in microphone, making it much nicer for Android.
-- **TomTom GO Basic 6" Wi-Fi** (`1BA6.002.00` / `X6`, resistive touch) — **Tested**, but the screen on my test unit broke during development so it won't receive further updates from me unless someone donates a replacement screen/unit. Resistive touch may still have alignment/calibration quirks.
-- **Other NAV5 models:** **Completely untested.** Most unfused 6" NAV5 units should at least boot; 5" units may have less luck. You can always revert to stock from your backup if it doesn't work.
-- **Do NOT use** on **GO Classic 2nd Gen (`4BG...`)** or any Secure Boot-fused unit.
+- 🟢 **TomTom GO 620**: **Fully tested** (also the primary target)
+- 🟡 **TomTom GO Basic 6"**: **Tested up to v0.2** (the screen on my test unit broke during development so it won't receive further updates from me unless someone donates a replacement screen/unit. Resistive touch may still have alignment/calibration quirks.)
+- 🟠 **TomTom GO Classic 6", Professional 6200**: **Likely to work but untested** (the GO Classic 6" is a rebranded GO Basic 6" with a better screen, the Professional 6200 is just a GO 620 with a SIM slot)
+- 🔴 **Other NAV5 models:** (Completely untested). Most unfused 6" NAV5 units should at least boot; 5" units may have less luck. You can always revert to stock from your backup if it doesn't work.
 
 ---
 
@@ -36,7 +36,6 @@ Port of **LineageOS 12.1 (Android 5.1.1)** and **TWRP 2.8.7.0** recovery for unf
 - **Don't flash Magisk or GApps**: Use LineageOS's built-in root (*Settings -> Developer options -> Root access*) instead of Magisk, and skip Google Play Services on **512 MB of RAM** — use F-Droid / Aurora Store and lightweight offline map apps (OsmAnd, Organic Maps, Magic Earth).
 - **Hardware limits**: 2.4 GHz-only Wi-Fi, no USB OTG host wiring on the board, software H.264 video (`scrcpy -m 640 -b 1M --max-fps 15`).
 - **Be gentle with the LCD flex**: The 6" LCD flex creases easily. The steps below only require opening the case **once**.
-
 ---
 
 ## Requirements
