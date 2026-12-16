@@ -1,13 +1,13 @@
 diff --git a/init/init.cpp b/init/init.cpp
-index 8ea42ca..2b52514 100644
+index f0b0d4f..2913bcf 100755
 --- a/init/init.cpp
 +++ b/init/init.cpp
-@@ -1083,7 +1083,7 @@ int main(int argc, char** argv) {
+@@ -617,7 +617,7 @@ int main(int argc, char** argv) {
+     // If we're in the kernel domain, re-exec init to transition to the init domain now
+     // that the SELinux policy has been loaded.
      if (is_first_stage) {
-         if (restorecon("/init") == -1) {
+-        if (restorecon("/init") == -1) {
++        if (restorecon("/init") == -1 && errno != EOPNOTSUPP) {
              ERROR("restorecon failed: %s\n", strerror(errno));
--            security_failure();
-+            if (errno != EOPNOTSUPP) { security_failure(); }
+             security_failure();
          }
-         char* path = argv[0];
-         char* args[] = { path, const_cast<char*>("--second-stage"), nullptr };

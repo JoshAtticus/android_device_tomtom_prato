@@ -1,5 +1,5 @@
 diff --git a/services/inputflinger/InputReader.cpp b/services/inputflinger/InputReader.cpp
-index 6cfdceb..652d6ee 100644
+index 7f8457e..68f67ec 100644
 --- a/services/inputflinger/InputReader.cpp
 +++ b/services/inputflinger/InputReader.cpp
 @@ -45,6 +45,7 @@
@@ -10,7 +10,7 @@ index 6cfdceb..652d6ee 100644
  #include <input/Keyboard.h>
  #include <input/VirtualKeyMap.h>
  
-@@ -3189,7 +3190,11 @@ void TouchInputMapper::configureSurface(nsecs_t when, bool* outResetNeeded) {
+@@ -3334,7 +3335,11 @@ void TouchInputMapper::configureSurface(nsecs_t when, bool* outResetNeeded) {
              int32_t naturalPhysicalWidth, naturalPhysicalHeight;
              int32_t naturalPhysicalLeft, naturalPhysicalTop;
              int32_t naturalDeviceWidth, naturalDeviceHeight;
@@ -23,7 +23,7 @@ index 6cfdceb..652d6ee 100644
              case DISPLAY_ORIENTATION_90:
                  naturalLogicalWidth = mViewport.logicalBottom - mViewport.logicalTop;
                  naturalLogicalHeight = mViewport.logicalRight - mViewport.logicalLeft;
-@@ -3239,7 +3244,7 @@ void TouchInputMapper::configureSurface(nsecs_t when, bool* outResetNeeded) {
+@@ -3384,7 +3389,7 @@ void TouchInputMapper::configureSurface(nsecs_t when, bool* outResetNeeded) {
              mSurfaceTop = naturalPhysicalTop * naturalLogicalHeight / naturalPhysicalHeight;
  
              mSurfaceOrientation = mParameters.orientationAware ?
@@ -32,11 +32,11 @@ index 6cfdceb..652d6ee 100644
          } else {
              mSurfaceWidth = rawWidth;
              mSurfaceHeight = rawHeight;
-diff --git a/services/surfaceflinger/DisplayHardware/HWComposer.cpp b/services/surfaceflinger/DisplayHardware/HWComposer.cpp
-index 17e91d9..69ae9fc 100644
---- a/services/surfaceflinger/DisplayHardware/HWComposer.cpp
-+++ b/services/surfaceflinger/DisplayHardware/HWComposer.cpp
-@@ -1040,6 +1040,7 @@ public:
+diff --git a/services/surfaceflinger/DisplayHardware/HWComposer_hwc1.cpp b/services/surfaceflinger/DisplayHardware/HWComposer_hwc1.cpp
+index 317f948..1c2d45f 100644
+--- a/services/surfaceflinger/DisplayHardware/HWComposer_hwc1.cpp
++++ b/services/surfaceflinger/DisplayHardware/HWComposer_hwc1.cpp
+@@ -1046,6 +1046,7 @@ public:
          l->flags = HWC_SKIP_LAYER;
          l->handle = 0;
          l->transform = 0;
@@ -44,7 +44,7 @@ index 17e91d9..69ae9fc 100644
          l->blending = HWC_BLENDING_NONE;
          l->visibleRegionScreen.numRects = 0;
          l->visibleRegionScreen.rects = NULL;
-@@ -1080,6 +1081,10 @@ public:
+@@ -1094,6 +1095,10 @@ public:
      virtual void setCrop(const FloatRect& crop) {
          if (hwcHasApiVersion(mHwc, HWC_DEVICE_API_VERSION_1_3)) {
              getLayer()->sourceCropf = reinterpret_cast<hwc_frect_t const&>(crop);

@@ -1,72 +1,61 @@
-diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavBarInsetLayout.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavBarInsetLayout.java
-index 2028132c..0b69d5c1 100644
---- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavBarInsetLayout.java
-+++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavBarInsetLayout.java
-@@ -130,7 +130,7 @@ public class NavBarInsetLayout extends FrameLayout {
-         return false;
-     }
- 
--    private void applyMargins() {
-+    void applyMargins() {
-         final int N = getChildCount();
-         for (int i = 0; i < N; i++) {
-             View child = getChildAt(i);
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
-index c10f45b7..80d57fbd 100644
+index 43b84cb1..71e55eab 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NavigationBarView.java
-@@ -608,17 +608,19 @@ public class NavigationBarView extends LinearLayout {
+@@ -594,9 +594,13 @@ public class NavigationBarView extends LinearLayout implements TunerService.Tuna
          for (int i=0; i<4; i++) {
              mRotatedViews[i].setVisibility(View.GONE);
          }
 -        mCurrentView = mRotatedViews[rot];
-+        final boolean isVertical = (getWidth() > 0 && getHeight() > getWidth())
-+                || (getWidth() == 0 && NavbarEditor.isDevicePhone(getContext())
-+                    && getResources().getConfiguration().orientation
-+                        == Configuration.ORIENTATION_LANDSCAPE);
++        final boolean isVertical = mVertical || (getWidth() > 0 && getHeight() > getWidth());
 +        final int viewRot = isVertical
 +                ? ((rot == Surface.ROTATION_270) ? Surface.ROTATION_270 : Surface.ROTATION_90)
 +                : Surface.ROTATION_0;
 +        mCurrentView = mRotatedViews[viewRot];
          mCurrentView.setVisibility(View.VISIBLE);
- 
-         updateLayoutTransitionsEnabled();
- 
--        if (NavbarEditor.isDevicePhone(getContext())) {
--            int rotation = mDisplay.getRotation();
--            mVertical = rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270;
--        } else {
--            mVertical = getWidth() > 0 && getHeight() > getWidth();
--        }
-+        mVertical = isVertical;
-         mEditBar = new NavbarEditor(mCurrentView, mVertical, mIsLayoutRtl, getResources());
-         updateSettings();
- 
+-        mNavigationInflaterView.setAlternativeOrder(rot == Surface.ROTATION_90 || rot == Surface.ROTATION_270);
++        mNavigationInflaterView.setAlternativeOrder(isVertical);
+         for (int i = 0; i < mButtonDisatchers.size(); i++) {
+             mButtonDisatchers.valueAt(i).setCurrentView(mCurrentView);
+         }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationPanelView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationPanelView.java
-index 67a298ab..d6f0b473 100644
+index aff7cf30..94549096 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationPanelView.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/NotificationPanelView.java
-@@ -1383,6 +1383,23 @@ public class NotificationPanelView extends PanelView implements
+@@ -1087,6 +1087,23 @@ public class NotificationPanelView extends PanelView implements
  
          mStatusBarState = statusBarState;
          mKeyguardShowing = keyguardShowing;
 +        if (getParent() instanceof View) {
 +            View panelHolder = (View) getParent();
-+            if (panelHolder.getLayoutParams() instanceof NavBarInsetLayout.InsetLayoutParams) {
-+                NavBarInsetLayout.InsetLayoutParams lp =
-+                        (NavBarInsetLayout.InsetLayoutParams) panelHolder.getLayoutParams();
++            if (panelHolder.getLayoutParams() instanceof StatusBarWindowView.LayoutParams) {
++                StatusBarWindowView.LayoutParams lp =
++                        (StatusBarWindowView.LayoutParams) panelHolder.getLayoutParams();
 +                if (lp.ignoreRightInset != keyguardShowing) {
 +                    lp.ignoreRightInset = keyguardShowing;
 +                    if (keyguardShowing) {
 +                        lp.rightMargin = 0;
 +                        lp.leftMargin = 0;
 +                        panelHolder.requestLayout();
-+                    } else if (panelHolder.getParent() instanceof NavBarInsetLayout) {
-+                        ((NavBarInsetLayout) panelHolder.getParent()).applyMargins();
++                    } else if (panelHolder.getParent() instanceof StatusBarWindowView) {
++                        ((StatusBarWindowView) panelHolder.getParent()).applyMargins();
 +                    }
 +                }
 +            }
 +        }
-         if (oldState != statusBarState && statusBarState == StatusBarState.KEYGUARD) {
-             mCanDismissKeyguard = true;
-         }
+         mQsContainer.setKeyguardShowing(mKeyguardShowing);
+ 
+         if (oldState == StatusBarState.KEYGUARD
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarWindowView.java b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarWindowView.java
+index 5ebe6918..8e982443 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarWindowView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/phone/StatusBarWindowView.java
+@@ -148,7 +148,7 @@ public class StatusBarWindowView extends FrameLayout implements TunerService.Tun
+         return false;
+     }
+ 
+-    private void applyMargins() {
++    void applyMargins() {
+         mService.mScrimController.setLeftInset(mLeftInset);
+         final int N = getChildCount();
+         for (int i = 0; i < N; i++) {

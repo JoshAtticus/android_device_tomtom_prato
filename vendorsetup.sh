@@ -1,2 +1,2 @@
-add_lunch_combo cm_prato-userdebug
-add_lunch_combo cm_prato-eng
+add_lunch_combo lineage_prato-userdebug
+add_lunch_combo lineage_prato-eng

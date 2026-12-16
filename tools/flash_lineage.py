@@ -138,8 +138,9 @@ def main():
     adb(["shell", "dd if=/dev/zero of=/dev/block/platform/soc.0/by-name/misc bs=1024 count=1 && sync"])
     adb(["reboot"])
 
-    print("\nFlashing complete! First boot takes ~30-60 seconds.")
-    print("After finishing Setup Wizard, run these once over ADB for landscape mode:")
+    print("\nFlashing complete! First boot takes ~30-90 seconds.")
+    print("Note: LineageOS 13.0 and 14.1 boot in landscape automatically.")
+    print("If you flashed LineageOS 12.1, run these once over ADB after Setup Wizard:")
     print("  adb shell settings put system accelerometer_rotation 0")
     print("  adb shell settings put system user_rotation 1")
     print("  adb shell settings put system lockscreen_rotation 1")

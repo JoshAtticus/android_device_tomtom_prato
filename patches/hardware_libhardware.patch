@@ -1,8 +1,8 @@
 diff --git a/include/hardware/hwcomposer.h b/include/hardware/hwcomposer.h
-index aa466b3..ffa30b8 100644
+index 28877e1..586ebf7 100644
 --- a/include/hardware/hwcomposer.h
 +++ b/include/hardware/hwcomposer.h
-@@ -215,6 +215,9 @@ typedef struct hwc_layer_1 {
+@@ -179,6 +179,9 @@ typedef struct hwc_layer_1 {
               */
              hwc_region_t visibleRegionScreen;
  

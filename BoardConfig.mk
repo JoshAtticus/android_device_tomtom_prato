@@ -26,7 +26,7 @@ BOARD_MKBOOTIMG_ARGS := --kernel_offset 0x00008000 --ramdisk_offset 0x02000000 -
 # Partitions (matches repartitioned GPT: 2GB system + ~12.5GB userdata)
 BOARD_BOOTIMAGE_PARTITION_SIZE := 33553920
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2148532224
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2147483648
 BOARD_CACHEIMAGE_PARTITION_SIZE := 33554432
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 13145784320
 
@@ -62,3 +62,6 @@ POLICYVERS := 28
 
 # Stock Lollipop audio.primary.prato.so uses pre-Marshmallow struct pcm_config (no silence_size)
 TARGET_TINY_ALSA_IGNORE_SILENCE_SIZE := true
+
+# Nougat compatibility for stock Lollipop Qualcomm vendor blobs
+TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true

@@ -9,7 +9,7 @@ $(call inherit-product, vendor/cm/config/common_mini_tablet_wifionly.mk)
 
 # Override device identifiers
 PRODUCT_DEVICE := prato
-PRODUCT_NAME := cm_prato
+PRODUCT_NAME := lineage_prato
 PRODUCT_BRAND := TomTom
 PRODUCT_MODEL := TomTom NAV5
 PRODUCT_MANUFACTURER := TomTom
