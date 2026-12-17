@@ -22,7 +22,7 @@ Unofficial ports of **LineageOS 12.1 (Android 5.1.1)**, **LineageOS 13.0 (Androi
 Pick whichever Android / LineageOS version best fits your use case — all versions use the exact same EDL unlock, repartition, TWRP recovery, and `flash_lineage.py` installer:
 
 | LineageOS Version | Android Version | Release Series | Branch |
-|---|---|---|---|---|
+|---|---|---|---|
 | **LineageOS 14.1** *(Recommended)* | Android 7.1.2 Nougat | `v0.4.x` (`v0.4`) | [`cm-14.1`](../../tree/cm-14.1) |
 | **LineageOS 13.0** | Android 6.0.1 Marshmallow | `v0.3.x` (`v0.3`) | [`cm-13.0`](../../tree/cm-13.0) |
 | **LineageOS 12.1** | Android 5.1.1 Lollipop | `v0.2.x` (`v0.2.1`) | [`cm-12.1`](../../tree/cm-12.1) |
