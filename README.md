@@ -23,7 +23,7 @@ Pick whichever Android / LineageOS version best fits your use case — all versi
 
 | LineageOS Version | Android Version | Release Series | Branch | Notes |
 |---|---|---|---|---|
-| **LineageOS 14.1** *(Recommended)* | Android 7.1.2 Nougat | `v0.4.x` (`v0.4`) | [`cm-14.1`](../../tree/cm-14.1) | Best modern app compatibility, native landscape from boot, vertical right-edge nav bar, centered lock screen, `/sbin/bootguard` |
+| **LineageOS 14.1** *(Recommended)* | Android 7.1.2 Nougat | `v0.4.x` (`v0.4.1`) | [`cm-14.1`](../../tree/cm-14.1) | Best modern app compatibility, 256 MB zRAM swap, native landscape from boot, vertical right-edge nav bar, centered lock screen, `/sbin/bootguard` |
 | **LineageOS 13.0** | Android 6.0.1 Marshmallow | `v0.3.x` (`v0.3`) | [`cm-13.0`](../../tree/cm-13.0) | Lighter than 14.1, native landscape from boot, vertical right-edge nav bar, centered lock screen, `/sbin/bootguard` |
 | **LineageOS 12.1** | Android 5.1.1 Lollipop | `v0.2.x` (`v0.2.1`) | [`cm-12.1`](../../tree/cm-12.1) | Lowest RAM footprint (great for 512 MB RAM), `/sbin/bootguard`, requires a one-time ADB command to lock landscape |
 
@@ -47,7 +47,7 @@ Pick whichever Android / LineageOS version best fits your use case — all versi
 ### Important Notes & Known Limitations
 
 - **Entering Recovery (TWRP)**: TomTom's `aboot` has no built-in recovery key combo, so this port includes **`/sbin/bootguard`**: tap Power 3 times (or hold ~4s) while booting to enter TWRP, or use `adb reboot recovery`, or enable **Settings -> Developer options -> Advanced reboot** (Power -> Reboot -> Recovery).
-- **Don't flash Magisk or GApps**: Use LineageOS's built-in root (*Settings -> Developer options -> Root access*) instead of Magisk, and skip Google Play Services on **512 MB of RAM** — use F-Droid / Aurora Store and lightweight offline map apps (OsmAnd, Organic Maps, Magic Earth).
+- **Don't flash Magisk or GApps**: Use LineageOS's built-in root (*Settings -> Developer options -> Root access*) instead of Magisk, and skip Google Play Services on **512 MB of RAM** — use F-Droid / Aurora Store and lightweight offline map apps (or run stock TomTom GO as a standalone app with Wi-Fi map updates via **[`tomtom-go-lineage`](https://github.com/JoshAtticus/tomtom-go-lineage)**).
 - **Hardware limits**: 2.4 GHz-only Wi-Fi, no USB OTG host wiring on the board, software H.264 video (`scrcpy -m 640 -b 1M --max-fps 15`).
 - **Be gentle with the LCD flex**: The 6" LCD flex creases easily. The steps below only require opening the case **once**.
 
@@ -59,7 +59,7 @@ Pick whichever Android / LineageOS version best fits your use case — all versi
 - **[bkerler/edl](https://github.com/bkerler/edl)**
 - **Android Platform Tools (`adb`)**
 - Download **all 4 files** for the LineageOS version you want from the [Releases](../../releases) tab into a single folder (e.g. `release_files/`):
-  - **For LineageOS 14.1 (`v0.4`):** `lineage-14.1-prato-v0.4-system.img.gz`, `lineage-14.1-prato-v0.4-ramdisk.img`, `twrp-2.8.7.0-prato-v0.4-ramdisk-recovery.img`, `misc_recovery.bin`
+  - **For LineageOS 14.1 (`v0.4.1`):** `lineage-14.1-prato-v0.4.1-system.img.gz`, `lineage-14.1-prato-v0.4.1-ramdisk.img`, `twrp-2.8.7.0-prato-v0.4.1-ramdisk-recovery.img`, `misc_recovery.bin`
   - **For LineageOS 13.0 (`v0.3`):** `lineage-13.0-prato-v0.3-system.img.gz`, `lineage-13.0-prato-v0.3-ramdisk.img`, `twrp-2.8.7.0-prato-v0.3-ramdisk-recovery.img`, `misc_recovery.bin`
   - **For LineageOS 12.1 (`v0.2.1`):** `lineage-12.1-prato-v0.2.1-system.img.gz`, `lineage-12.1-prato-v0.2.1-ramdisk.img`, `twrp-2.8.7.0-prato-v0.2.1-ramdisk-recovery.img`, `misc_recovery.bin`
 
