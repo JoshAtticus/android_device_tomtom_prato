@@ -18,31 +18,28 @@ Unofficial ports of **LineageOS 12.1 (Android 5.1.1)**, **LineageOS 13.0 (Androi
 ---
 
 ## Available LineageOS Versions
-
-Pick whichever Android / LineageOS version best fits your use case — all versions use the exact same EDL unlock, repartition, TWRP recovery, and `flash_lineage.py` installer:
-
 | LineageOS Version | Android Version | Release Series | Branch |
 |---|---|---|---|
 | **LineageOS 14.1** *(Recommended)* | Android 7.1.2 Nougat | `v0.4.x` (`v0.4`) | [`cm-14.1`](../../tree/cm-14.1) |
 | **LineageOS 13.0** | Android 6.0.1 Marshmallow | `v0.3.x` (`v0.3`) | [`cm-13.0`](../../tree/cm-13.0) |
 | **LineageOS 12.1** | Android 5.1.1 Lollipop | `v0.2.x` (`v0.2.1`) | [`cm-12.1`](../../tree/cm-12.1) |
 
-> **Switching versions later:** Once TWRP is installed (Step 3), you never need to open the device or enter EDL again to switch between LineageOS 12.1, 13.0, and 14.1 — just boot into TWRP and re-run **Step 4** with the release files for the version you want!
+> **Switching versions later:** Once TWRP is installed (Step 3), you never need to open the device or enter EDL again to switch between versions. Just boot into TWRP and re-run **Step 4** with the release files for the version you want!
 
 ---
 
 ## What Works (on tested devices)
 
-- **Display & GPU**: Adreno 304 OpenGL ES 3.0 + Qualcomm HWC 1.4 (60 fps, flicker-free), native 800×480 landscape (`ro.sf.hwrotation=90`) on 13.0 & 14.1 with a vertical right-edge navigation bar
-- **Touchscreen**: Capacitive multi-touch (`cyttsp5`) on GO 620; resistive (`tsc2007`) on GO Basic
-- **Wi-Fi & Wi-Fi Direct**: 2.4 GHz Qualcomm WCN3610 (`flash_lineage.py` auto-matches 2024 and 2017 stock kernels)
-- **GPS / GNSS**: 3D fix (GPS + GLONASS) with TomTom QuickGPSFix + Qualcomm XTRA3 + Google SUPL
-- **Bluetooth**: A2DP, Headset, PBAP
-- **Audio & Microphone**: Internal speaker + built-in mic (on mic-equipped models)
-- **Modern HTTPS**: Preloaded with 112 current Mozilla Root CA certificates
-- **Battery & Charging**: Working via `vm_bms`
-- **TWRP 2.8.7.0 & Root ADB**: Display (backlight fixed after settle), touch, MTP, backups, USB + TCP ADB
-- **Boot Safety Net (`/sbin/bootguard`)**: Tap Power 3 times (or hold Power ~4s) during boot to jump straight into TWRP — and if Android fails to finish booting within 120 seconds, it automatically reboots to TWRP (so you don't have to reopen the case!)
+- **Display & GPU**
+- **Touchscreen**
+- **Wi-Fi & Wi-Fi Direct**
+- **GPS / GNSS**
+- **Bluetooth**
+- **Audio & Microphone**
+- **Modern HTTPS**
+- **Battery & Charging**
+- **TWRP 2.8.7.0 & Root ADB**
+- **Boot Safety Net**
 
 ### Important Notes & Known Limitations
 
@@ -74,33 +71,34 @@ Connect your TomTom to Wi-Fi and install all stock TomTom OS updates before open
 
 ### Step 1: Enter EDL Mode (9008)
 1. Open the device, carefully disconnect the screen and **unplug the battery**.
-2. Short the EDL test points ([GPSURL MSTMS NAV5 patching guide](https://www.gpsurl.com/tomtom-nav5/251377-guide-patch-nav5-devices.html)), plug in MicroUSB, wait 2–3 seconds, and release.
-3. Confirm your PC detects **Qualcomm HS-USB QDLoader 9008**. *(On AMD AM5 desktops, use a laptop or USB 2.0 hub if EDL is flaky.)*
+2. Short the EDL test points ([see GPSURL MSTMS NAV5 patching guide, requires an account](https://www.gpsurl.com/tomtom-nav5/251377-guide-patch-nav5-devices.html)), plug in MicroUSB, wait 2–3 seconds, and release.
+3. Confirm your PC detects **Qualcomm HS-USB QDLoader 9008**
 
 ### Step 2: Back Up Everything (Do Not Skip)
 ```bash
-python3 tools/backup_device.py --out tomtom_backup
+python3 tools/backup_device.py --out path/to/tomtom_backup
 ```
 *(Add `--edl "python3 /path/to/edl.py"` if `edl` is not on your PATH.)*
 
 Copy `tomtom_backup/` to a second drive or cloud storage before flashing anything.
 
-### Step 3: Unlock Bootloader, Repartition & Install TWRP (Same EDL Session)
+### Step 3: Unlock Bootloader, Repartition & Install TWRP
 Without restarting out of EDL mode, run:
 ```bash
-python3 tools/install_twrp_and_repart.py --backup tomtom_backup --release release_files
+python3 tools/install_twrp_and_repart.py --backup path/to/tomtom_backup --release path/to/release_files
 ```
-Type `yes` when prompted. This patches your `aboot.bin`, shrinks `userdata` (~12.5 GB) to add a 2 GB `system` partition, injects TWRP into your `recovery.bin`, and flashes everything in one go.
+Type `yes` when prompted. This patches your low-level bootloader, shrinks `userdata` (~12.5 GB) to add a 2 GB `system` partition, replaces stock recovery with TWRP, and flashes everything in one go.
 
 When done, unplug USB, reconnect the screen and battery, **reassemble the device**, and power it on. It will boot into TWRP.
-> **Display quirk:** The screen may look garbled for a few seconds and then go dark — wait around **45 seconds** for the display to settle and TWRP will come up cleanly.
+> **Display quirk:** In TWRP, the screen may look garbled for a few seconds, then go dark, just wait a few seconds and it should go back to normal.
 
-### Step 4: Flash Your Chosen LineageOS Version Over ADB
+### Step 4: Flash LineageOS
 Plug the TomTom (in TWRP) into your PC, verify `adb devices` shows `recovery`, and run:
 ```bash
 python3 tools/flash_lineage.py --backup tomtom_backup --release release_files
 ```
-`flash_lineage.py` automatically detects whichever LineageOS release (`12.1`, `13.0`, or `14.1`) you placed in `release_files/`, injects its ramdisk into your stock `boot.bin`, flashes `/system` and `boot`, matches your stock kernel's Wi-Fi module, and reboots into LineageOS (~30–90 seconds on first boot).
+
+If your device doesn't reboot automatically, use the Reboot > System option in TWRP or run `adb reboot`. The first boot may take up to 2 minutes, and sequential boots should finish in ~25-45 seconds depending on Android version.
 
 - **Upgrading within the same LineageOS version** (e.g. `v0.2` -> `v0.2.1` or `v0.4` -> `v0.4.1`): add `--skip-format-data` to keep your apps and data.
 - **Switching between major Android versions** (e.g. `12.1` <-> `13.0` <-> `14.1`): **do NOT** use `--skip-format-data` — a clean `/data` format is required (back up your files first!).
@@ -116,12 +114,12 @@ python3 tools/flash_lineage.py --backup tomtom_backup --release release_files
     adb shell settings put system user_rotation 1
     adb shell settings put system lockscreen_rotation 1
     ```
-- On all versions, enable **Settings -> Developer options -> Advanced reboot** for quick reboots to TWRP (or tap Power 3× during boot via `/sbin/bootguard`).
+- On all versions, enable **Settings -> Developer options -> Advanced reboot** to allow restarting to TWRP from the power menu (or tap Power 3× during boot).
+- On all versions, enable **Settings -> Buttons -> Power menu -> Screenshot** to allow easily taking screenshots from the power menu
 
 ---
 
-## Going Back to Stock TomTom OS
-
+## Revert to Stock
 1. Put the TomTom back into **EDL 9008 mode** (Step 1).
 2. Run:
    ```bash
@@ -129,6 +127,9 @@ python3 tools/flash_lineage.py --backup tomtom_backup --release release_files
    ```
 3. Type `yes` when prompted (~10 minutes to restore `userdata.bin`).
 4. Unplug USB, reconnect the battery, and power on into stock TomTom OS.
+
+> [!WARNING]
+> Avoid doing this too often. Constant flashing can wear down the eMMC very quickly, which can't be fixed without difficult board repair or board replacement. Furthermore, opening the device constantly risks damaging the fragile LCD cable or breaking the battery/speaker connectors.
 
 ---
 
