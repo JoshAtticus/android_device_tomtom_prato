@@ -76,6 +76,7 @@ PRODUCT_PROPERTY_OVERRIDES += \
     debug.sf.swaprect=0 \
     debug.sf.hwc.canUseABC=0 \
     qcom.bluetooth.soc=smd \
+    ro.config.zram=true \
     ro.config.low_ram=false \
     dalvik.vm.heapstartsize=8m \
     dalvik.vm.heapgrowthlimit=64m \
